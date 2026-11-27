@@ -1,19 +1,20 @@
+%{?use_default_jdk:%use_default_jdk 8}
 Summary:	Python implementation in Java
 Summary(pl.UTF-8):	Implementacja języka Python w Javie
 Name:		jython
-Version:	2.5.2
-Release:	2
+Version:	2.7.4
+Release:	1
 License:	BSD
 Group:		Development/Languages/Java
-Source0:	http://downloads.sourceforge.net/jython/%{name}_installer-%{version}.jar
-# Source0-md5:	7c7d9abd8985df480edeacd27ed9dcd5
-URL:		http://www.jython.org/
-BuildRequires:	jdk >= 1.5
+Source0:	https://repo1.maven.org/maven2/org/python/jython-installer/%{version}/%{name}-installer-%{version}.jar
+# Source0-md5:	08111773f3b2a4882ca2366a83a66950
+URL:		https://www.jython.org/
+%buildrequires_jdk
 BuildRequires:	jpackage-utils
 BuildRequires:	rpm-pythonprov
 BuildRequires:	rpmbuild(macros) >= 1.300
 Requires:	jpackage-utils
-Requires:	jre >= 1.5
+Requires:	jre >= 1.8
 Obsoletes:	jython-tools
 BuildArch:	noarch
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
@@ -81,7 +82,7 @@ unset CLASSPATH || :
 unset JAVA_HOME || :
 export JAVA_HOME="%{java_home}"
 
-%java -jar jython_installer-%{version}.jar --silent --directory installed/ --type all
+%java -jar jython-installer-%{version}.jar --silent --directory installed/ --type standard
 
 ln -s %{_javadocdir}/%{name}-%{version} javadoc
 
@@ -99,11 +100,6 @@ cp -a Doc/javadoc/* $RPM_BUILD_ROOT%{_javadocdir}/%{name}-%{version}
 cp -a Lib $RPM_BUILD_ROOT%{_datadir}/%{name}
 cp -a Demo/* $RPM_BUILD_ROOT%{_examplesdir}/%{name}-%{version}
 ln -sf /var/cache/%{name} $RPM_BUILD_ROOT%{_datadir}/%{name}/cachedir
-
-unset CLASSPATH || :
-export JAVA_HOME="%{java_home}"
-
-%java -Dpython.home=. -classpath jython.jar "org.python.util.jython" -c "import compileall; compileall.compile_dir(\"$RPM_BUILD_ROOT%{_datadir}/%{name}/Lib\", ddir=\"$RPM_BUILD_ROOT\")"
 
 cat >$RPM_BUILD_ROOT%{_bindir}/%{name} <<'EOF'
 #!/bin/sh
